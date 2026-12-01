@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Use the root Workly shell and workspace provider for shared navigation and identity; tool routes change only the main workspace.
+- Store generated artifacts by tool kind in workly_content and tasks/activity separately; owner-scoped RLS keeps work private.
+- All AI tools use the authenticated generateWorkly server function and generated Gateway model contracts; prompts and credentials stay server-side.
+- Extract user documents in the browser using lazy PDF/Word parsers and persist only extracted content on explicit save; raw files are not publicly hosted.
