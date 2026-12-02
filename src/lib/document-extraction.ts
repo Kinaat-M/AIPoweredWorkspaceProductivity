@@ -12,17 +12,21 @@ export async function extractDocument(file: File) {
     "pdfjs-dist/build/pdf.worker.min.mjs",
     import.meta.url,
   ).href;
-  const pdf = await pdfjs.getDocument({ data: bytes }).promise;
-  let text = "";
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    text += content.items.map((item) => ("str" in item ? item.str : "")).join(" ") + "\n";
+  const loadingTask = pdfjs.getDocument({ data: bytes });
+  try {
+    const pdf = await loadingTask.promise;
+    let text = "";
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map((item) => ("str" in item ? item.str : "")).join(" ") + "\n";
+    }
+    if (!text.trim())
+      throw new Error(
+        "This PDF has no readable text. Please use a text-based PDF or paste its contents.",
+      );
+    return text;
+  } finally {
+    await loadingTask.destroy();
   }
-  await pdf.destroy();
-  if (!text.trim())
-    throw new Error(
-      "This PDF has no readable text. Please use a text-based PDF or paste its contents.",
-    );
-  return text;
 }

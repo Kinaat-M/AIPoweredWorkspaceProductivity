@@ -13,7 +13,7 @@ type Workspace = {
   tasks: Task[];
   activity: Activity[];
   refresh: () => Promise<void>;
-  save: (kind: string, title: string, input: Json, output: string, id?: string) => Promise<void>;
+  save: (kind: string, title: string, input: NonNullable<Json>, output: string, id?: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
 };
 const Context = createContext<Workspace | null>(null);
@@ -65,7 +65,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     });
     return () => subscription.unsubscribe();
   }, []);
-  async function save(kind: string, title: string, input: Json, output: string, id?: string) {
+  async function save(kind: string, title: string, input: NonNullable<Json>, output: string, id?: string) {
     if (!user) {
       toast.error("Sign in to save to your private workspace.");
       return;
